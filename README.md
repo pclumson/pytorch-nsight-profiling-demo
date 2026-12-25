@@ -34,6 +34,10 @@ Use an Nsight Systems release that still supports the card; 2024.5.1 was tested 
 
 ### Usage
 
+`make help` lists every command:
+
+![Output of make help](docs/images/commands.png)
+
 | Command | What it does |
 |---|---|
 | `make run` | Run the workload without profiling |
@@ -48,11 +52,27 @@ Profiles cover steady-state steps only (warm-up is excluded). Each `make profile
 copies and top kernels. Pass workload flags with `ARGS`, and the profiler's location with `NSYS`:
 
 ```bash
-make profile ARGS="--batch-size 32 --data cifar10" NSYS=/path/to/nsys
+make profile ARGS="--batch-size 32" NSYS=/path/to/nsys
 ```
 
 Data is synthetic by default (CIFAR-shaped, no download). On a fast GPU, use more steps
 (e.g. `ARGS="--steps 200"`) so batches prefetched during warm-up don't hide a slow data loader.
+
+### Using CIFAR-10
+
+Add `--data cifar10` to run on real images instead. It works with training, inference and all the
+profiling commands:
+
+```bash
+make run ARGS="--data cifar10"
+make run ARGS="--data cifar10 --mode infer"
+make profile ARGS="--data cifar10"
+```
+
+![Training and inference on CIFAR-10](docs/images/cifar10-run.png)
+
+The first run downloads the dataset (about 163 MB) to `data/`. If the official server is slow, put a copy
+of `cifar-10-python.tar.gz` from elsewhere in `data/`; torchvision checks its checksum before using it.
 
 ---
 
@@ -189,6 +209,11 @@ For the full detail, open the report in NVIDIA's own viewer:
 ```bash
 nsys-ui profiles/pytorch_baseline.nsys-rep
 ```
+
+The viewer can be a newer release than the `nsys` that recorded the profile. On Ubuntu 24.04 with a
+940MX, the 2024.5.1 viewer crashed after startup, although recording worked. The 2026.5.2 viewer needs one
+extra library to start: `sudo apt install libxcb-cursor0`. If the viewer doesn't work for you, use
+`make timeline`.
 
 ---
 
